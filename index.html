@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tabs · Product catalog — Bulk Upload (Prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --side:#1B1D17; --side-text:#A2A698; --side-hover:rgba(255,255,255,.06);
+    --sage:#A3A990; --sage-d:#979d83; --stone:#CDD0BF; --stone-d:#C1C5B0; --stone-ink:#2B2D22;
+    --bg:#FBFBF9; --card:#FFFFFF; --line:#E9E9E3; --line2:#F0F0EB;
+    --ink:#1A1A15; --muted:#6C6E63; --muted2:#9A9C90;
+    --green:#3C8048; --green-bg:#E6F1E6; --green-bd:#CDE5CE;
+    --amber:#9A6A00; --amber-bg:#FAF0DA; --red:#B23A2B; --red-bg:#FBE9E6;
+    --banner-bg:#E9F1FB; --banner-ink:#274C82; --banner-strong:#1C3B6B; --link:#2C66C4;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Inter",-apple-system,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.45}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  a{color:var(--link);text-decoration:none}
+  .ic{width:18px;height:18px;flex:none}
+  .mono{font-family:"Roboto Mono",ui-monospace,monospace}
+
+  .app{display:grid;grid-template-columns:236px 1fr;height:100vh}
+
+  /* Sidebar */
+  .side{background:var(--side);color:var(--side-text);display:flex;flex-direction:column;padding:16px 12px;overflow-y:auto}
+  .logo{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 2px}
+  .logo .wm{color:#fff;font-weight:700;font-size:22px;letter-spacing:-.02em;display:flex;align-items:flex-start}
+  .logo .wm sup{font-size:11px;font-weight:600;margin-top:2px;margin-left:1px;color:#fff}
+  .logo .collapse{color:#7e8275}
+  .ws{padding:2px 8px 14px;font-size:12.5px;color:#8d9183;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:10px}
+  .nav{display:flex;flex-direction:column;gap:1px}
+  .nav a,.nav .grp{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--side-text);font-weight:500;font-size:13.5px;cursor:pointer}
+  .nav a:hover,.nav .grp:hover{background:var(--side-hover);color:#dfe2da}
+  .nav a.active{background:var(--sage);color:#1c1e17;font-weight:600}
+  .nav a.active .ic{color:#1c1e17}
+  .nav .grp .chev{margin-left:auto;width:15px;height:15px;opacity:.7}
+  .nav .sub{display:flex;flex-direction:column;gap:1px;margin:1px 0 3px}
+  .nav .sub a{padding:6px 10px 6px 39px;font-size:13px;font-weight:450;border-radius:7px}
+  .side .spacer{flex:1;min-height:14px}
+  .side .uitem{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500}
+  .side .uitem .out{margin-left:auto;opacity:.6}
+  .side .wand{padding:8px 10px;color:#6f7366}
+
+  /* Main */
+  .main{display:flex;flex-direction:column;overflow:hidden}
+  .topbar{height:60px;flex:none;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:16px}
+  .topbar .ttl{font-size:15px;font-weight:600}
+  .topbar .right{display:flex;align-items:center;gap:14px}
+  .gsearch{display:flex;align-items:center;gap:9px;width:380px;max-width:34vw;background:#F4F4F1;border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--muted2)}
+  .gsearch input{border:none;outline:none;background:none;font-family:inherit;font-size:13px;width:100%;color:var(--ink)}
+  .kbd{font-size:10.5px;color:#8a8c80;background:#E7E7E2;border-radius:5px;padding:2px 6px;white-space:nowrap}
+  .help{color:#8a8c80}
+  .scroll{overflow-y:auto;padding:22px 28px 70px}
+  .wrap{max-width:1180px}
+
+  /* Banner */
+  .banner{display:flex;align-items:center;gap:12px;background:var(--banner-bg);border:1px solid #D4E3F6;border-radius:12px;padding:13px 18px;margin-bottom:22px;font-size:13.5px;color:var(--banner-ink)}
+  .banner .spk{color:#3f74cf}
+  .banner b{color:var(--banner-strong);font-weight:600}
+  .banner .lm{margin-left:auto;color:var(--link);font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:5px}
+
+  .page-h{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .page-h h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:9px;font-size:13.5px;font-weight:600;transition:.12s;border:1px solid transparent;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn .ic{width:16px;height:16px}
+  .btn-stone{background:var(--stone);color:var(--stone-ink)}
+  .btn-stone:hover{background:var(--stone-d)}
+  .btn-stone:disabled{background:#ECECE5;color:#AEB0A4;cursor:not-allowed}
+  .btn-dark{background:var(--side);color:#fff}
+  .btn-dark:hover{background:#282b22}
+  .btn-white{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-white:hover{background:#f7f7f3}
+  .btn-sm{padding:7px 11px;font-size:12.5px}
+  .btn-link{color:var(--link);font-weight:600;font-size:13px;padding:4px 2px}
+
+  /* Tabs */
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:6px 0 20px}
+  .tabs button{padding:11px 14px;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tabs button:hover{color:var(--ink)}
+  .tabs button.active{color:var(--ink);border-color:var(--ink);font-weight:600}
+
+  .toolbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .results-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:12.5px}
+  .showsel{display:flex;align-items:center;gap:9px;color:var(--muted)}
+  .selbox{display:inline-flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px;color:var(--ink);font-weight:500}
+  .rsearch{margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 11px;width:240px;color:var(--muted2)}
+  .rsearch input{border:none;outline:none;font-family:inherit;font-size:13px;width:100%;color:var(--ink)}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  thead th{text-align:left;font-size:13px;color:var(--ink);font-weight:600;padding:13px 18px;border-bottom:1px solid var(--line)}
+  thead th .s{display:inline-flex;vertical-align:middle;margin-left:5px;color:#b7b9ad}
+  tbody td{padding:14px 18px;border-bottom:1px solid var(--line2);font-size:13.5px;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  .rowclick tbody tr{cursor:pointer;transition:background .1s}
+  .rowclick tbody tr:hover{background:#FAFAF6}
+  .nm{font-weight:600}
+  .uuid{font-family:"Roboto Mono",monospace;font-size:11px;color:var(--muted2);margin-top:3px}
+  .muted{color:var(--muted)}
+  .ii{font-family:"Roboto Mono",monospace;font-size:11.5px;color:var(--muted)}
+  .prov{font-size:11px;color:var(--muted2);margin-top:2px}
+  .assign{color:var(--link);font-weight:600}
+  .actcell{text-align:right;white-space:nowrap}
+  .iconbtn{color:#9A9C90;padding:6px;border-radius:7px}
+  .iconbtn:hover{background:#F0F0EA;color:var(--ink)}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:7px;font-weight:600}
+  .pill.green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+  .pill.amber{background:var(--amber-bg);color:var(--amber)}
+  .pill.red{background:var(--red-bg);color:var(--red)}
+  .pagenote{display:flex;justify-content:space-between;color:var(--muted2);font-size:12px;padding:12px 2px 0}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .card-pad{padding:20px 22px}
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+  .eyebrow{font-family:"Roboto Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+  .card h3{margin:6px 0 4px;font-size:16px;font-weight:600}
+  .card .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  .drop{border:1.5px dashed #CBCBC0;border-radius:11px;padding:26px;text-align:center;background:#FCFCF9}
+  .drop:hover{border-color:var(--sage-d);background:#F8F8F2}
+  .drop .dico{width:38px;height:38px;margin:0 auto 10px;border-radius:10px;background:#EFEFE7;display:grid;place-items:center;color:#6f7366}
+  .drop b{font-weight:600}
+  .drop .or{color:var(--muted2);font-size:12px;margin:8px 0}
+  .loaded{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--green-bd);background:var(--green-bg);border-radius:10px;color:var(--green);font-weight:500}
+  .loaded .x{margin-left:auto;color:var(--green);opacity:.8;font-size:12px;font-weight:600}
+  .hint{display:flex;gap:10px;padding:11px 13px;background:#F5F6F0;border:1px solid var(--line);border-radius:9px;color:#54564b;font-size:12.5px;margin-top:14px}
+
+  .cov-num{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1;margin-top:10px}
+  .cov-sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .bar{height:10px;border-radius:6px;background:var(--line2);overflow:hidden;margin:16px 0 12px}
+  .bar>i{display:block;height:100%;background:var(--sage-d);border-radius:6px;transition:width .6s ease}
+  .legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted)}
+  .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:middle}
+  .tip{position:relative;display:inline-flex}
+  .tip.tip-disabled{cursor:not-allowed}
+  .tip .tt{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#1A1A15;color:#fff;padding:8px 11px;border-radius:7px;font-size:11.5px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:30}
+  .tip .tt.below{top:calc(100% + 8px);bottom:auto}
+  .tip .tt.wide{white-space:normal;width:236px;text-align:center;line-height:1.4}
+  .tip.tip-disabled:hover .tt{opacity:1}
+  .scenario{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:12.5px;color:var(--muted)}
+  .switch{display:inline-flex;background:var(--line2);border-radius:8px;padding:3px}
+  .switch button{padding:5px 10px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .switch button.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+
+  .runbox{display:flex;flex-direction:column;align-items:center;text-align:center;padding:42px 22px}
+  .spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--line2);border-top-color:var(--sage-d);animation:sp 1s linear infinite;margin-bottom:18px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .pbar{width:340px;max-width:100%;height:8px;border-radius:6px;background:var(--line2);overflow:hidden;margin:16px 0 8px}
+  .pbar>i{display:block;height:100%;width:0;background:var(--sage-d);transition:width .4s linear}
+
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 4px}
+  .stat{border:1px solid var(--line);border-radius:11px;padding:16px}
+  .stat .n{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:5px}
+  .stat.linked .n{color:var(--green)} .stat.unmapped .n{color:var(--amber)} .stat.error .n{color:var(--red)}
+  .seg{display:inline-flex;background:var(--line2);border-radius:9px;padding:3px}
+  .seg button{padding:7px 13px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .seg button.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.07)}
+
+  /* Drawer + modal + toast */
+  .scrim{position:fixed;inset:0;background:rgba(20,22,16,.42);opacity:0;pointer-events:none;transition:.2s;z-index:40}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:440px;max-width:92vw;background:#fff;box-shadow:-12px 0 40px rgba(20,22,16,.18);transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);z-index:50;display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer .dh{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between}
+  .drawer .dh h3{margin:0;font-size:16px;font-weight:600}
+  .drawer .dh .x{font-size:20px;color:var(--muted);line-height:1;padding:2px 6px}
+  .drawer .db{padding:20px 22px;overflow-y:auto;flex:1}
+  .drawer .df{padding:16px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+  .reused{display:inline-flex;align-items:center;gap:6px;font-size:10px;background:#F5F6F0;color:#6b6d5e;border:1px solid var(--line);padding:4px 8px;border-radius:6px;margin-bottom:16px;font-weight:500}
+  .idchip{font-family:"Roboto Mono",monospace;font-size:11px;color:var(--muted2);background:var(--line2);padding:2px 7px;border-radius:6px}
+  .ebt-id{font-family:"Roboto Mono",monospace;font-size:12.5px;color:var(--muted)}
+  .copybtn{color:var(--muted2);padding:2px;border-radius:5px;display:inline-flex}
+  .copybtn:hover{background:var(--line2);color:var(--ink)}
+  .ebt-select{appearance:auto}
+  .selectbox{position:relative}
+  .selectfield{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+  .selectfield:hover{border-color:#c4cbcf}
+  .selectfield .ph{color:var(--muted2)}
+  .selectmenu{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(5,19,26,.16);padding:5px;z-index:5;max-height:248px;overflow-y:auto}
+  .selectmenu .mi{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:7px;font-size:13.5px;cursor:pointer}
+  .selectmenu .mi:hover{background:#F4FAFB}
+  .selectmenu .mi.sel{background:var(--ice)}
+  .selectmenu .mi .tag{margin-left:auto;font-size:10px;background:var(--stone);color:var(--stone-ink);padding:3px 7px;border-radius:6px;font-weight:600}
+  .ebt-select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:14px;background:#fff;color:var(--ink)}
+  .ebt-meta{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2);color:var(--ink);font-size:12.5px;line-height:1.9}
+  .ebt-meta .k{display:inline-block;width:120px;color:var(--muted2)}
+  .field{margin-bottom:15px}
+  .field label{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+  .field .val{padding:10px 12px;background:#F6F6F1;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:13.5px}
+  .opts{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .opts .opt{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line2);font-size:13px;cursor:pointer}
+  .opts .opt:last-child{border-bottom:none}
+  .opts .opt:hover{background:#FAFAF5}
+  .opts .opt .radio{width:15px;height:15px;border-radius:50%;border:2px solid #c2c4b6;flex:none}
+  .opts .opt.sel .radio{border-color:var(--sage-d);background:radial-gradient(circle,var(--sage-d) 0 4px,transparent 5px)}
+  .opts .opt .pname{font-weight:600}
+  .opts .opt .match{margin-left:auto;font-size:10px;background:var(--stone);color:var(--stone-ink);padding:3px 7px;border-radius:6px;font-weight:600}
+
+  .modal{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,22,16,.42);opacity:0;pointer-events:none;transition:.18s;z-index:60}
+  .modal.open{opacity:1;pointer-events:auto}
+  .modal .box{background:#fff;border-radius:14px;width:430px;max-width:92vw;padding:24px;box-shadow:0 24px 60px rgba(20,22,16,.3);transform:translateY(8px);transition:.2s}
+  .modal.open .box{transform:none}
+  .modal h3{margin:0 0 8px;font-size:18px;font-weight:600}
+  .modal p{margin:0 0 8px;color:var(--muted);font-size:13.5px}
+  .modal .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1A1A15;color:#fff;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.22s;z-index:70;display:flex;align-items:center;gap:9px}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .toast .ck{color:#9bd3a6}
+  .hide{display:none!important}
+  .fade{animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .protochip{position:fixed;left:14px;bottom:12px;z-index:5;font-family:"Roboto Mono",monospace;font-size:9px;letter-spacing:.08em;color:#6f7366}
+  .btn-dark:disabled{background:#DCDED4;color:#9DA093;cursor:not-allowed;pointer-events:none}
+  /* upload wizard */
+  .stepper{display:flex;gap:28px;margin:16px 0 28px}
+  .step{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:var(--muted2)}
+  .step .dot{width:24px;height:24px;border-radius:50%;border:1.5px solid #c9cbbf;display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--muted2)}
+  .step.active{color:var(--ink);font-weight:600}
+  .step.active .dot,.step.done .dot{background:var(--link);border-color:var(--link);color:#fff}
+  .step.done{color:var(--ink)}
+  .urow{display:grid;grid-template-columns:290px 1fr;gap:40px;padding:6px 0}
+  .ulabel h3{margin:0 0 6px;font-size:16px;font-weight:600}
+  .udiv{border:none;border-top:1px solid var(--line);margin:24px 0}
+  .drop.big{padding:38px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .drop.done{border-style:solid;border-color:var(--green-bd);background:var(--green-bg);color:var(--green)}
+  .ufooter{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:30px;padding-top:18px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Sidebar ===== -->
+  <aside class="side">
+    <div class="logo">
+      <div class="wm">tabs<sup>+</sup></div>
+      <span class="collapse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></span>
+    </div>
+    <div class="ws">Jon Dev Test</div>
+    <nav class="nav">
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M3 11l9-8 9 8"/><path d="M5 10v9h14v-9"/></svg> Overview</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.5"/></svg> Customers</a>
+      <a class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M5 7h14l-1 13H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg> Product catalog</a>
+      <div class="grp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg> Contracts <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="chev"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="sub"><a>All contracts</a><a>Agent calibration</a><a>Renewals</a></div>
+      <div class="grp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg> Invoicing <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="chev"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="sub"><a>Billing</a><a>Collections</a><a>Credit memos</a></div>
+      <div class="grp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M5 13v6M10 9v10M15 5v14M20 11v8"/></svg> Usage <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="chev"><path d="M9 6l6 6-6 6"/></svg></div>
+      <div class="grp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6"/></svg> Revenue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="chev"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="sub"><a>Overview</a><a>ARR waterfall</a><a>Revenue recognition</a></div>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg> Integrations</a>
+      <a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg> Settings</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="uitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Zainab Khan <span class="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg></span></div>
+    <div class="wand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M5 19l9-9"/><path d="M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/></svg></div>
+  </aside>
+
+  <!-- ===== Main ===== -->
+  <main class="main">
+    <div class="topbar">
+      <div class="ttl" id="topttl">Product catalog</div>
+      <div class="right">
+        <div class="gsearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input placeholder="Search customers, invoices, contracts" />
+          <span class="kbd">⌘ + K</span>
+        </div>
+        <span class="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.4 2.4 0 0 1 3.9 1.9c0 1.3-1.5 1.7-1.5 2.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span>
+      </div>
+    </div>
+
+    <div class="scroll"><div class="wrap">
+      <div id="catalog-page">
+      <div class="banner">
+        <span class="spk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="ic"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg></span>
+        <div><b>Introducing the product catalog.</b> Manage your products in one place. Match billing terms to products to unlock SSP reporting.</div>
+        <a class="lm">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ic" style="width:14px;height:14px"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+
+      <div class="page-h">
+        <div>
+          <h1>Product catalog</h1>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-white" onclick="openUpload()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="ic" style="width:15px;height:15px"><path d="M12 15V5M8 9l4-4 4 4"/><path d="M5 19h14"/></svg> Bulk upload</button>
+          <span class="tip tip-disabled" id="run-tip">
+            <button id="btn-run" class="btn btn-dark" disabled onclick="openConfirm()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="ic" style="width:15px;height:15px"><path d="M7 5l11 7-11 7z"/></svg> Run matching</button>
+            <span class="tt below wide" id="run-tt">Add at least 1 product to the catalog before matching to open Billing Terms.</span>
+          </span>
+          <button id="create-btn" class="btn btn-stone" onclick="toast('Opens the single-product create form','+')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ic"><path d="M12 5v14M5 12h14"/></svg> Create product</button>
+        </div>
+      </div>
+
+      <!-- ============ CATALOG LIST ============ -->
+      <section id="tab-catalog" class="fade">
+        <div class="toolbar">
+          <button class="btn btn-stone btn-sm" onclick="toast('Filter products','▾')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="ic" style="width:15px;height:15px"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg> Add filter</button>
+          <div class="rsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic" style="width:15px;height:15px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input placeholder="Search in results" /></div>
+        </div>
+        <div class="results-row">
+          <div class="showsel">Show <span class="selbox">20 items <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="ic" style="width:13px;height:13px;color:#9a9c90"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></div>
+          <div id="cat-count">1–6 of 6 results</div>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Name <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></th>
+            <th>Display Name <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></th>
+            <th>Status <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></th>
+            <th>Integration Item</th>
+            <th>Created Date <span class="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="13" height="13"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="cat-rows"></tbody>
+        </table>
+        <div class="results-row" style="margin-top:14px"><div class="showsel">Show <span class="selbox">20 items <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="ic" style="width:13px;height:13px;color:#9a9c90"><path d="M8 10l4-4 4 4M8 14l4 4 4-4"/></svg></span></div><div id="cat-count2">1–6 of 6 results</div></div>
+      </section>
+
+      </div><!-- /catalog-page -->
+
+      <!-- ============ BULK UPLOAD PAGE (launched from the “Bulk upload” button, not a tab) ============ -->
+      <div id="upload-wrap" class="hide fade">
+        <button class="btn-link" onclick="closeUpload()">← Back to catalog</button>
+        <h1 style="font-size:28px;font-weight:700;letter-spacing:-.02em;margin:6px 0 20px">Upload products</h1>
+        <div class="urow">
+          <div class="ulabel">
+            <h3>Upload product file</h3>
+            <p class="sub">CSV format; one file. Any columns are accepted. <b>Max 40 MB.</b></p>
+          </div>
+          <div>
+            <div class="drop big" id="udrop" onclick="chooseFile()">
+              <div class="dico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ic" style="width:24px;height:24px"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M5 20h14"/></svg></div>
+              <b id="udrop-title">Click to upload <span style="font-weight:400;color:var(--muted)">or drag and drop</span></b>
+              <div class="or">(MAX: 40 MB)</div>
+            </div>
+            <button class="btn btn-white" style="margin-top:14px" onclick="toast('Template downloaded: product_catalog_template.csv','⬇')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic" style="width:15px;height:15px"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 20h14"/></svg> Download CSV template</button>
+          </div>
+        </div>
+        <div class="ufooter">
+          <button class="btn btn-white" onclick="closeUpload()">Cancel</button>
+          <button class="btn btn-dark" id="upload-go" disabled onclick="finishUpload()">Upload</button>
+        </div>
+      </div>
+
+      <!-- ============ MATCH FLOW (decoupled takeover) ============ -->
+      <div id="match-wrap" class="hide">
+        <!-- RUNNING -->
+        <section id="view-running" class="card card-pad hide">
+          <div class="runbox">
+            <div class="spin"></div>
+            <h3 style="font-size:17px">Matching in progress…</h3>
+            <p class="sub" style="text-align:center;max-width:380px">Batching unmapped billing terms (~250 per batch) and sending them to the matcher. You can leave this page — results are saved here.</p>
+            <div class="pbar"><i id="pbar"></i></div>
+            <div class="mono" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)"><span id="run-status">Dispatching batch 1 of 1</span></div>
+          </div>
+        </section>
+
+        <!-- RESULTS -->
+        <section id="view-detail" class="hide fade">
+          <div style="margin-bottom:18px">
+            <button class="btn-link" onclick="backToCatalog()">← Back to catalog</button>
+            <div style="display:flex;align-items:center;gap:10px;margin:2px 0 0">
+              <h3 style="margin:0;font-size:18px;font-weight:600">Match results</h3>
+              <span id="run-badge" class="pill green">● SUCCEEDED</span>
+            </div>
+            <div class="sub" id="detail-sub" style="margin:4px 0 0">24 billing terms · 20 linked · 4 unmapped</div>
+            <div class="sub" id="detail-note" style="margin:4px 0 0;display:none"></div>
+          </div>
+          <table class="rowclick">
+            <thead><tr>
+              <th style="width:28%">Billing term</th>
+              <th style="width:20%">Integration item</th>
+              <th style="width:12%">Contract</th>
+              <th style="width:25%">Product</th>
+              <th style="width:13%">Decision</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <div class="pagenote"><span></span><span>Snapshot taken at run time · product names won’t change retroactively</span></div>
+        </section>
+      </div>
+    </div></div>
+  </main>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal" id="confirm"><div class="box">
+  <h3>Run matching?</h3>
+  <p>This matches your unmapped billing terms against the <b>6 products</b> in your catalog. Already-linked terms are skipped and never changed.</p>
+  <p>Results appear when the run finishes (usually a few minutes).</p>
+  <div class="scenario" style="margin-top:14px">Demo outcome:
+    <div class="switch" id="scn">
+      <button class="active" data-scn="success" onclick="setScenario('success')">Succeeded</button>
+      <button data-scn="partial" onclick="setScenario('partial')">Partial</button>
+    </div>
+  </div>
+  <div class="acts"><button class="btn btn-white" onclick="closeConfirm()">Cancel</button><button class="btn btn-dark" onclick="startRun()">Run</button></div>
+</div></div>
+
+<!-- Edit billing term modal — the existing contract “Manage” → edit billing term element -->
+<div class="modal" id="editbt"><div class="box" style="width:560px">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px">
+    <div style="display:flex;align-items:center;gap:9px">
+      <b id="ebt-name" style="font-size:17px;font-weight:600">Billing term</b>
+      <button class="copybtn" title="Copy ID" onclick="toast('Copied billing term ID','⧉')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic" style="width:14px;height:14px"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+      <span class="ebt-id" id="ebt-id">0059…39da</span>
+    </div>
+    <button class="x" onclick="closeEdit()" style="font-size:20px;color:var(--muted);line-height:1;padding:0 4px">×</button>
+  </div>
+  <label style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">Product</label>
+  <div class="selectbox" id="ebt-box">
+    <button type="button" class="selectfield" onclick="toggleProd(event)">
+      <span id="ebt-fieldtext" class="ph">Select a product…</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px;color:var(--muted2);flex:none"><path d="M7 10l5 5 5-5"/></svg>
+    </button>
+    <div class="selectmenu hide" id="ebt-menu"></div>
+  </div>
+  <div class="acts" style="margin-top:22px"><button class="btn btn-white" onclick="closeEdit()">Cancel</button><button class="btn btn-dark" id="ebt-apply" disabled onclick="applyEdit()">Apply</button></div>
+</div></div>
+
+<!-- Intro / how-to (shown once per session) -->
+<div class="modal" id="intro"><div class="box" style="width:520px">
+  <div class="mono" style="font-size:9.5px;letter-spacing:.08em;color:var(--muted2)">INTERACTIVE PROTOTYPE · SAMPLE DATA</div>
+  <h3 style="margin:8px 0 6px;font-size:20px">Billing Term ↔ Product Matching</h3>
+  <p style="margin:0 0 14px;color:var(--muted);font-size:13.5px">A click-through of the merchant experience for matching billing terms to products. Sample data only — nothing here is connected to live systems.</p>
+  <div style="background:#F5F6F0;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px">
+    <b>Try it</b>
+    <ol style="margin:8px 0 0;padding-left:18px;line-height:1.85">
+      <li><b>Bulk upload</b> products to fill the catalog (this enables matching).</li>
+      <li><b>Run matching</b> to link billing terms to products.</li>
+      <li>Review results, then click any <b>unmapped</b> term to assign a product.</li>
+    </ol>
+  </div>
+  <div class="acts" style="margin-top:18px"><button class="btn btn-dark" onclick="closeIntro()">Start exploring</button></div>
+</div></div>
+
+<div class="toast" id="toast"><span class="ck">✓</span><span id="toast-msg"></span></div>
+<div class="protochip">PROTOTYPE · SAMPLE DATA</div>
+
+<script>
+const TOTAL = 24;
+let scenario='success', editBT=null, editInit='', ebtValue='', catalogLoaded=false;
+
+const PRODUCTS = [
+  {id:'p1', name:'Demand Generation Platform', ii:'NS:DG-PLATFORM',  iiName:'Demand Gen',         uuid:'611df1c8-a327-430f-9303-e0bdda076932', created:'Apr 10, 2026 4:51 PM'},
+  {id:'p2', name:'Intent Data — Enterprise',   ii:'NS:INTENT-ENT',   iiName:'Intent Data',        uuid:'5d5ddb8d-18b0-4707-85f7-88603514daf3', created:'Apr 10, 2026 4:50 PM'},
+  {id:'p3', name:'Content Syndication',        ii:'NS:CONTENT-SYND', iiName:'Syndication',        uuid:'87e3326c-1645-4bb7-bb10-80a5a9b4c826', created:'Apr 10, 2026 4:50 PM'},
+  {id:'p4', name:'ABM Campaign Services',      ii:'NS:ABM-SVC',      iiName:'ABM Services',       uuid:'8a3eb1b0-48b3-42ad-be7c-1c8c96be18c4', created:'Apr 10, 2026 4:50 PM'},
+  {id:'p5', name:'Onboarding & Setup',         ii:'NS:SVC-IMPL',     iiName:'Professional Svc',   uuid:'2b91c0e4-7f33-4a18-9c2b-44de1f0a77c1', created:'Apr 9, 2026 11:22 AM'},
+  {id:'p6', name:'API Overage',                ii:'NS:USAGE-API',    iiName:'Usage',              uuid:'d40a7e92-1c55-4b6e-8a90-6f2bb7c1e004', created:'Apr 9, 2026 11:20 AM'},
+];
+
+let BTS = [
+  {bt:'Demand Gen Platform — Annual', ii:'NS:DG-PLATFORM',  contract:'C-1042', mProduct:'Demand Generation Platform', mProv:'integration item'},
+  {bt:'Platform Subscription',        ii:'NS:DG-PLATFORM',  contract:'C-1067', mProduct:'Demand Generation Platform', mProv:'integration item'},
+  {bt:'Demand Gen Platform — EU',     ii:'NS:DG-PLAT-EU',   contract:'C-1101', mProduct:'Demand Generation Platform', mProv:'AI'},
+  {bt:'Platform — renewal FY26',      ii:'NS:DG-PLATFORM',  contract:'C-1122', mProduct:'Demand Generation Platform', mProv:'integration item'},
+  {bt:'Intent Data (Enterprise)',     ii:'NS:INTENT-ENT',   contract:'C-1042', mProduct:'Intent Data — Enterprise', mProv:'integration item'},
+  {bt:'Intent Data add-on',           ii:'NS:INTENT-ENT',   contract:'C-1071', mProduct:'Intent Data — Enterprise', mProv:'integration item'},
+  {bt:'Intent signals — expansion',   ii:'NS:INTENT-EXP',   contract:'C-1130', mProduct:'Intent Data — Enterprise', mProv:'AI'},
+  {bt:'Content Syndication — Q3',     ii:'NS:CONTENT-SYND', contract:'C-1051', mProduct:'Content Syndication', mProv:'integration item'},
+  {bt:'Syndication — net-new logos',  ii:'NS:CONTENT-SYND', contract:'C-1080', mProduct:'Content Syndication', mProv:'integration item'},
+  {bt:'Content Syndication — Q4',     ii:'NS:CONTENT-SYND', contract:'C-1133', mProduct:'Content Syndication', mProv:'integration item', partialTimeout:true},
+  {bt:'Syndication overflow',         ii:'NS:CONTENT-SYND', contract:'C-1140', mProduct:'Content Syndication', mProv:'integration item'},
+  {bt:'ABM Campaign — Pilot',         ii:'NS:ABM-SVC',      contract:'C-1051', mProduct:'ABM Campaign Services', mProv:'integration item'},
+  {bt:'ABM Campaign — Tier 1',        ii:'NS:ABM-SVC',      contract:'C-1108', mProduct:'ABM Campaign Services', mProv:'integration item'},
+  {bt:'ABM managed program',          ii:'NS:ABM-MANAGED',  contract:'C-1150', mProduct:'ABM Campaign Services', mProv:'AI', partialTimeout:true},
+  {bt:'Implementation (one-off)',     ii:'NS:SVC-IMPL',     contract:'C-1067', mProduct:'Onboarding & Setup', mProv:'integration item'},
+  {bt:'Onboarding — premium',         ii:'NS:SVC-IMPL',     contract:'C-1108', mProduct:'Onboarding & Setup', mProv:'integration item'},
+  {bt:'API calls — overage',          ii:'NS:USAGE-API',    contract:'C-1071', mProduct:'API Overage', mProv:'integration item'},
+  {bt:'API overage — burst',          ii:'NS:USAGE-API',    contract:'C-1140', mProduct:'API Overage', mProv:'integration item'},
+  {bt:'API usage — committed',        ii:'NS:USAGE-API',    contract:'C-1150', mProduct:'API Overage', mProv:'integration item'},
+  {bt:'Data API access',              ii:'NS:DATA-API',     contract:'C-1160', mProduct:'API Overage', mProv:'AI'},
+  {bt:'Custom enrichment feed',       ii:'NS:ENRICH-CUSTOM',contract:'C-1080', mProduct:null, mProv:null},
+  {bt:'Quarterly strategic review',   ii:'NS:SVC-QBR',      contract:'C-1090', mProduct:null, mProv:null},
+  {bt:'Misc. professional services',  ii:'NS:SVC-MISC',     contract:'C-1090', mProduct:null, mProv:null},
+  {bt:'Legacy data license',          ii:'NS:DATA-LEGACY',  contract:'C-1160', mProduct:null, mProv:null},
+];
+function matchProduct(ii){ return PRODUCTS.find(p=>p.ii===ii)||null; }
+
+/* bulk upload page (launched from the button, not a tab) — single step */
+function openUpload(){
+  document.getElementById('catalog-page').classList.add('hide');
+  document.getElementById('match-wrap').classList.add('hide');
+  document.getElementById('upload-wrap').classList.remove('hide');
+  document.getElementById('topttl').innerHTML='Product catalog <span style="opacity:.45">›</span> Upload';
+  document.getElementById('udrop-title').innerHTML='Click to upload <span style="font-weight:400;color:var(--muted)">or drag and drop</span>';
+  document.getElementById('udrop').classList.remove('done');
+  document.getElementById('upload-go').disabled=true;
+}
+function closeUpload(){
+  document.getElementById('upload-wrap').classList.add('hide');
+  document.getElementById('catalog-page').classList.remove('hide');
+  document.getElementById('topttl').textContent='Product catalog';
+}
+function chooseFile(){
+  document.getElementById('udrop-title').textContent='✓ digitalzone-products.csv';
+  document.getElementById('udrop').classList.add('done');
+  document.getElementById('upload-go').disabled=false;
+}
+function finishUpload(){ catalogLoaded=true; renderCatalog(); updateRunBtn(); closeUpload(); toast('6 products added to catalog','✓'); }
+
+/* catalog list */
+function setCatCount(t){ document.getElementById('cat-count').textContent=t; const b=document.getElementById('cat-count2'); if(b) b.textContent=t; }
+function updateRunBtn(){
+  document.getElementById('btn-run').disabled = !catalogLoaded;
+  document.getElementById('run-tip').classList.toggle('tip-disabled', !catalogLoaded);
+}
+function renderCatalog(){
+  const tb=document.getElementById('cat-rows'); tb.innerHTML='';
+  if(!catalogLoaded){
+    tb.innerHTML='<tr><td colspan="6" style="text-align:center;padding:46px 16px;color:var(--muted)">No products in your catalog yet.<br>Use <b>Bulk upload</b> to add products and enable matching.</td></tr>';
+    setCatCount('0 of 0 results');
+    return;
+  }
+  setCatCount('1–6 of 6 results');
+  PRODUCTS.forEach(p=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="nm">${p.name}</div><div class="uuid">${p.uuid}</div></td>
+      <td>${p.name}</td>
+      <td><span class="pill green">Active</span></td>
+      <td class="muted">${p.iiName}</td>
+      <td class="muted">${p.created}</td>
+      <td class="actcell">
+        <button class="iconbtn" title="Delete" onclick="toast('Delete (disabled in prototype)','🗑')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" class="ic" style="width:17px;height:17px"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        <button class="iconbtn" title="More" onclick="toast('Row actions','⋯')"><svg viewBox="0 0 24 24" fill="currentColor" class="ic" style="width:17px;height:17px"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* views */
+function showView(v){
+  ['running','detail'].forEach(id=>document.getElementById('view-'+id).classList.add('hide'));
+  const el=document.getElementById('view-'+v); el.classList.remove('hide','fade'); void el.offsetWidth; el.classList.add('fade');
+}
+
+function setScenario(s){ scenario=s; document.querySelectorAll('#scn button').forEach(b=>b.classList.toggle('active',b.dataset.scn===s)); }
+
+/* run — available only when the catalog has >=1 product */
+function openConfirm(){ if(catalogLoaded) document.getElementById('confirm').classList.add('open'); }
+function closeConfirm(){ document.getElementById('confirm').classList.remove('open'); }
+function backToCatalog(){
+  document.getElementById('match-wrap').classList.add('hide');
+  document.getElementById('catalog-page').classList.remove('hide');
+}
+function startRun(){
+  closeConfirm();
+  document.getElementById('catalog-page').classList.add('hide');
+  document.getElementById('match-wrap').classList.remove('hide');
+  showView('running');
+  const pbar=document.getElementById('pbar'), st=document.getElementById('run-status');
+  const steps=[[18,'Dispatching batch 1 of 1'],[46,'Matching 24 billing terms…'],[72,'Applying product links…'],[100,'Writing results']];
+  let i=0; pbar.style.width='0%';
+  const t=setInterval(()=>{ if(i<steps.length){ pbar.style.width=steps[i][0]+'%'; st.textContent=steps[i][1]; i++; } else { clearInterval(t); finishRun(); } },720);
+}
+function applyDecisions(){
+  BTS.forEach(b=>{
+    if(b.mProduct){ b.decision='linked'; b.product=b.mProduct; b.prov=b.mProv; b.timedout=false; }
+    else { b.decision='unmapped'; b.product=null; b.prov=null; b.timedout=false; }
+  });
+  if(scenario==='partial') BTS.filter(b=>b.partialTimeout).forEach(b=>{ b.decision='unmapped'; b.product=null; b.prov=null; b.timedout=true; });
+}
+function counts(){
+  const linked=BTS.filter(b=>b.decision==='linked').length;
+  const errored=BTS.filter(b=>b.timedout).length;
+  const unmapped=BTS.filter(b=>b.decision==='unmapped'&&!b.timedout).length;
+  return {linked,errored,unmapped,notLinked:TOTAL-linked};
+}
+function updateSummary(){
+  const c=counts();
+  document.getElementById('detail-sub').textContent=`${TOTAL} billing terms · ${c.linked} linked · ${c.unmapped} unmapped`+(c.errored?` · ${c.errored} errored`:``);
+}
+function finishRun(){
+  applyDecisions();
+  const badge=document.getElementById('run-badge'), note=document.getElementById('detail-note');
+  if(scenario==='partial'){ badge.className='pill amber'; badge.textContent='◐ PARTIAL';
+    note.style.display=''; note.textContent='One batch timed out — its 2 billing terms stayed unmapped and will be re-picked on the next run.';
+  } else { badge.className='pill green'; badge.textContent='● SUCCEEDED';
+    note.style.display='none'; note.textContent='';
+  }
+  updateSummary(); renderRows(); showView('detail');
+}
+
+/* results — single list of all billing terms with their status */
+function renderRows(){
+  const tb=document.getElementById('rows'); tb.innerHTML='';
+  BTS.forEach((b,idx)=>{
+    const tr=document.createElement('tr'); tr.onclick=()=>openEdit(idx);
+    let prod,dec;
+    if(b.decision==='linked'){ prod=`<div class="nm" style="font-weight:500">${b.product}</div><div class="prov">linked by ${b.prov}</div>`; dec=`<span class="pill green">LINKED</span>`; }
+    else { prod=`<span class="assign">＋ Assign product</span>`; dec=b.timedout?`<span class="pill red">TIMED OUT</span>`:`<span class="pill amber">UNMAPPED</span>`; }
+    tr.innerHTML=`<td><div class="nm">${b.bt}</div></td><td><span class="ii">${b.ii}</span></td><td class="muted">${b.contract}</td><td>${prod}</td><td>${dec}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* edit billing term modal — reuses the contract “Manage” edit element */
+const EBT_IDS=['0059…39da','5e3b…000a','7a1c…4b2e','c4d0…9f10','2b91…77c1','d40a…e004','8a3e…18c4','b17f…2a90'];
+function openEdit(idx){
+  editBT=idx; const b=BTS[idx];
+  document.getElementById('ebt-name').textContent=b.bt;
+  document.getElementById('ebt-id').textContent=EBT_IDS[idx%EBT_IDS.length];
+  const suggested=matchProduct(b.ii);
+  editInit=(b.decision==='linked'&&b.product)?b.product:'';
+  ebtValue=editInit||(suggested?suggested.name:'');
+  const ft=document.getElementById('ebt-fieldtext');
+  if(ebtValue){ ft.textContent=ebtValue; ft.classList.remove('ph'); } else { ft.textContent='Select a product…'; ft.classList.add('ph'); }
+  const menu=document.getElementById('ebt-menu'); menu.innerHTML=''; menu.classList.add('hide');
+  PRODUCTS.forEach(p=>{
+    const mi=document.createElement('div'); mi.className='mi'+(p.name===ebtValue?' sel':'');
+    mi.onclick=()=>pickProd(p.name);
+    mi.innerHTML=`<span>${p.name}</span>${suggested&&suggested.id===p.id?'<span class="tag">ITEM MATCH</span>':''}`;
+    menu.appendChild(mi);
+  });
+  updateApply();
+  document.getElementById('editbt').classList.add('open');
+}
+function toggleProd(e){ e.stopPropagation(); document.getElementById('ebt-menu').classList.toggle('hide'); }
+function pickProd(name){
+  ebtValue=name;
+  const ft=document.getElementById('ebt-fieldtext'); ft.textContent=name; ft.classList.remove('ph');
+  document.querySelectorAll('#ebt-menu .mi').forEach(m=>m.classList.toggle('sel', m.querySelector('span').textContent===name));
+  document.getElementById('ebt-menu').classList.add('hide');
+  updateApply();
+}
+function updateApply(){ document.getElementById('ebt-apply').disabled=(!ebtValue||ebtValue===editInit); }
+function closeEdit(){ document.getElementById('editbt').classList.remove('open'); document.getElementById('ebt-menu').classList.add('hide'); }
+function applyEdit(){ const b=BTS[editBT]; if(!ebtValue) return; b.decision='linked'; b.product=ebtValue; b.prov='you'; b.timedout=false; closeEdit(); updateSummary(); renderRows(); toast('Linked to “'+ebtValue+'”','✓'); }
+let toastT;
+function toast(msg,ic){ const t=document.getElementById('toast'); document.getElementById('toast-msg').textContent=msg; t.querySelector('.ck').textContent=ic||'✓'; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){closeEdit();closeConfirm();} });
+document.addEventListener('click',e=>{ const box=document.getElementById('ebt-box'); const menu=document.getElementById('ebt-menu'); if(box&&menu&&!box.contains(e.target)) menu.classList.add('hide'); });
+
+function closeIntro(){ document.getElementById('intro').classList.remove('open'); try{ sessionStorage.setItem('btpm_intro','1'); }catch(e){} }
+renderCatalog(); renderRows(); updateRunBtn();
+try{ if(!sessionStorage.getItem('btpm_intro')) document.getElementById('intro').classList.add('open'); }catch(e){ document.getElementById('intro').classList.add('open'); }
+</script>
+</body>
+</html>
