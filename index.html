@@ -437,7 +437,7 @@
   <div style="background:#F5F6F0;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px">
     <b>Try it</b>
     <ol style="margin:8px 0 0;padding-left:18px;line-height:1.85">
-      <li><b>Bulk upload</b> products to fill the catalog (this enables matching).</li>
+      <li><b>Bulk upload</b> or add individual products to fill the catalog (this enables matching).</li>
       <li><b>Run matching</b> to link billing terms to products.</li>
       <li>Review results, then click any <b>unmapped</b> term to assign a product.</li>
     </ol>
@@ -450,7 +450,7 @@
 
 <script>
 const TOTAL = 24;
-let scenario='success', editBT=null, editInit='', ebtValue='', catalogLoaded=false;
+let scenario='success', editBT=null, editInit='', ebtValue='', catalogLoaded=true;
 
 const PRODUCTS = [
   {id:'p1', name:'Demand Generation Platform', ii:'NS:DG-PLATFORM',  iiName:'Demand Gen',         uuid:'611df1c8-a327-430f-9303-e0bdda076932', created:'Apr 10, 2026 4:51 PM'},
