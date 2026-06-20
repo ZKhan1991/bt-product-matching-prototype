@@ -379,11 +379,12 @@
           </div>
           <table class="rowclick">
             <thead><tr>
-              <th style="width:28%">Billing term</th>
-              <th style="width:20%">Integration item</th>
-              <th style="width:12%">Contract</th>
-              <th style="width:25%">Product</th>
-              <th style="width:13%">Decision</th>
+              <th style="width:23%">Billing term</th>
+              <th style="width:16%">Integration item</th>
+              <th style="width:16%">Customer</th>
+              <th style="width:10%">Contract</th>
+              <th style="width:22%">Product</th>
+              <th style="width:11%">Decision</th>
             </tr></thead>
             <tbody id="rows"></tbody>
           </table>
@@ -488,6 +489,7 @@ let BTS = [
   {bt:'Legacy data license',          ii:'NS:DATA-LEGACY',  contract:'C-1160', mProduct:null, mProv:null},
 ];
 function matchProduct(ii){ return PRODUCTS.find(p=>p.ii===ii)||null; }
+const CUSTOMERS={'C-1042':'Northwind Apps','C-1051':'Acme Robotics','C-1067':'Globex Media','C-1071':'Initech Software','C-1080':'Umbrella Health','C-1090':'Soylent Foods','C-1101':'Hooli Cloud','C-1108':'Stark Industries','C-1122':'Wayne Enterprises','C-1130':'Wonka Labs','C-1133':'Pied Piper','C-1140':'Vandelay Imports','C-1150':'Cyberdyne Systems','C-1160':'Gekko Capital'};
 
 /* bulk upload page (launched from the button, not a tab) — single step */
 function openUpload(){
@@ -601,7 +603,7 @@ function renderRows(){
     let prod,dec;
     if(b.decision==='linked'){ prod=`<div class="nm" style="font-weight:500">${b.product}</div><div class="prov">linked by ${b.prov}</div>`; dec=`<span class="pill green">LINKED</span>`; }
     else { prod=`<span class="assign">＋ Assign product</span>`; dec=b.timedout?`<span class="pill red">TIMED OUT</span>`:`<span class="pill amber">UNMAPPED</span>`; }
-    tr.innerHTML=`<td><div class="nm">${b.bt}</div></td><td><span class="ii">${b.ii}</span></td><td class="muted">${b.contract}</td><td>${prod}</td><td>${dec}</td>`;
+    tr.innerHTML=`<td><div class="nm">${b.bt}</div></td><td><span class="ii">${b.ii}</span></td><td>${CUSTOMERS[b.contract]||'—'}</td><td class="muted">${b.contract}</td><td>${prod}</td><td>${dec}</td>`;
     tb.appendChild(tr);
   });
 }
